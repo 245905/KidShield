@@ -4,6 +4,7 @@ import com.dominik.control.kidshield.data.local.dao.UploadedStatsDao
 import com.dominik.control.kidshield.data.model.domain.UploadTableType
 import com.dominik.control.kidshield.data.model.domain.UploadedStatsEntity
 import com.dominik.control.kidshield.di.IoDispatcher
+import com.dominik.control.kidshield.utils.toDayBounds
 import jakarta.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +48,8 @@ class UploadedStatsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getUploadedStatsByDate(date: Date): List<UploadedStatsEntity> {
-        return dao.getUploadedStatsByDate(date)
+        val (start, end) = date.toDayBounds()
+        return dao.getUploadedStatsByDateRange(start, end)
     }
 
     override suspend fun getUploadedStatsByTableType(tableType: UploadTableType): List<UploadedStatsEntity> {
@@ -55,7 +57,8 @@ class UploadedStatsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getUploadedStatsByDateAndByTableType(date: Date, tableType: UploadTableType): UploadedStatsEntity? {
-        return dao.getUploadedStatsByDateAndTableType(date, tableType)
+        val (start, end) = date.toDayBounds()
+        return dao.getUploadedStatsByDateRangeAndTableType(start, end, tableType)
     }
 
     override suspend fun updateUploadedStats(data: List<UploadedStatsEntity>): Int {
