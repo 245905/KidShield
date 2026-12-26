@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.dominik.control.kidshield.data.model.domain.HourlyStatsEntity
 import com.dominik.control.kidshield.data.model.domain.UploadStatusType
 import com.dominik.control.kidshield.data.model.domain.UsageStatsEntity
 import java.util.Date
@@ -32,6 +31,9 @@ interface UsageStatsDao {
     @Query("DELETE FROM usage_stats WHERE date = :date")
     suspend fun deleteByDate(date: Date): Int
 
+    @Query("DELETE FROM usage_stats WHERE date >= :startOfDay AND date < :nextDayStart")
+    suspend fun deleteByDateRange(startOfDay: Date, nextDayStart: Date): Int
+
     @Query("DELETE FROM usage_stats")
     suspend fun deleteAll()
 
@@ -42,13 +44,16 @@ interface UsageStatsDao {
     suspend fun getSystemAppUsageStats(): List<UsageStatsEntity>
 
     @Query("SELECT u.id,u.date,u.lastTimeUsed,u.totalTimeInForeground,u.totalTimeVisible,u.packageName,u.status FROM usage_stats u JOIN app_infos a ON u.packageName=a.packageName WHERE appName = :appName")
-    suspend fun getUsageStatsByAppName(appName: String): UsageStatsEntity
+    suspend fun getUsageStatsByAppName(appName: String): List<UsageStatsEntity>
 
     @Query("SELECT * FROM usage_stats WHERE packageName = :packageName")
-    suspend fun getUsageStatsByPackageName(packageName: String): UsageStatsEntity
+    suspend fun getUsageStatsByPackageName(packageName: String): List<UsageStatsEntity>
 
     @Query("SELECT * FROM usage_stats WHERE date = :date")
-    suspend fun getUsageStatsByDate(date: Date): UsageStatsEntity
+    suspend fun getUsageStatsByDate(date: Date): List<UsageStatsEntity>
+
+    @Query("SELECT * FROM usage_stats WHERE date >= :startOfDay AND date < :nextDayStart")
+    suspend fun getUsageStatsByDateRange(startOfDay: Date, nextDayStart: Date): List<UsageStatsEntity>
 
     @Query("SELECT * FROM usage_stats WHERE status = :status")
     suspend fun getUsageStatsByStatus(status: UploadStatusType): List<UsageStatsEntity>

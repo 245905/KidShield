@@ -40,4 +40,13 @@ interface StepCounterDao {
 
     @Update
     suspend fun updateStepCounts(stepCounts: List<StepCountEntity>): Int
+
+    @Query("SELECT * FROM stepcounter WHERE timestamp = :bucketTimestamp AND status = 'PENDING' LIMIT 1")
+    suspend fun getPendingBucket(bucketTimestamp: Long): StepCountEntity?
+
+    @Update
+    suspend fun updateStepCount(stepCount: StepCountEntity): Int
+
+    @Query("SELECT SUM(steps) FROM stepcounter WHERE timestamp BETWEEN :startTime AND :endTime")
+    suspend fun getTotalStepsInInterval(startTime: Long, endTime: Long): Long?
 }

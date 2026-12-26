@@ -40,8 +40,14 @@ interface UploadedStatsDao {
     @Query("SELECT * FROM uploaded_stats WHERE date = :date")
     suspend fun getUploadedStatsByDate(date: Date): List<UploadedStatsEntity>
 
+    @Query("SELECT * FROM uploaded_stats WHERE date >= :startOfDay AND date < :nextDayStart")
+    suspend fun getUploadedStatsByDateRange(startOfDay: Date, nextDayStart: Date): List<UploadedStatsEntity>
+
     @Query("SELECT * FROM uploaded_stats WHERE date = :date AND tableType = :tableType")
     suspend fun getUploadedStatsByDateAndTableType(date: Date, tableType: UploadTableType): UploadedStatsEntity?
+
+    @Query("SELECT * FROM uploaded_stats WHERE date >= :startOfDay AND date < :nextDayStart AND tableType = :tableType")
+    suspend fun getUploadedStatsByDateRangeAndTableType(startOfDay: Date, nextDayStart: Date, tableType: UploadTableType): UploadedStatsEntity?
 
     @Update
     suspend fun updateUploadedStats(uploadedStats: List<UploadedStatsEntity>): Int
