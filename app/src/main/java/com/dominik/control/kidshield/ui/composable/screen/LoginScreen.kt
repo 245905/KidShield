@@ -69,12 +69,7 @@ fun LoginScreen(
         },
         topBar = {
             TopAppBar(
-                title = { Text("Kid Shield", color = MaterialTheme.colorScheme.onBackground) },
-                actions = {
-                    IconButton(onClick = {  }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Ustawienia", tint = MaterialTheme.colorScheme.onBackground)
-                    }
-                }
+                title = { Text("Kid Shield", color = MaterialTheme.colorScheme.onBackground) }
             )
         }
     ) { paddingValues->
@@ -107,20 +102,12 @@ fun LoginScreen(
             )
 
             if (state.registerScreen) {
-                Spacer(Modifier.height(16.dp))
-
-                Text(
-                    text = "Account Type",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontSize = 20.sp
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                UserTypeSelector(
-                    selected = state.userType,
-                    onSelected = viewModel::updateUserType,
-                    modifier = Modifier.fillMaxWidth()
+                OutlinedTextField(
+                    value = state.password2,
+                    onValueChange = { viewModel.updatePassword2(it) },
+                    label = { Text("Retype Password", color = MaterialTheme.colorScheme.onBackground) },
+                    modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = PasswordVisualTransformation()
                 )
             }
 

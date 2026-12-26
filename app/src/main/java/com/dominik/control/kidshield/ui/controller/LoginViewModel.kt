@@ -6,6 +6,7 @@ import com.dominik.control.kidshield.data.model.Resource
 import com.dominik.control.kidshield.data.model.dto.LoginRequest
 import com.dominik.control.kidshield.data.model.dto.RegisterRequest
 import com.dominik.control.kidshield.data.model.dto.UserType
+import com.dominik.control.kidshield.data.repository.AuthManager
 import com.dominik.control.kidshield.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -24,6 +25,7 @@ data class LoginUiState(
     val registerScreen: Boolean = false,
     val username: String = "",
     val password: String = "",
+    val password2: String = "",
     val userType: UserType = UserType.MONITORED,
     val loading: Boolean = false,
 )
@@ -35,7 +37,8 @@ sealed class LoginEvent {
 
 @HiltViewModel
 class LoginViewModel@Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val authManager: AuthManager
 ) : ViewModel()  {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -52,8 +55,8 @@ class LoginViewModel@Inject constructor(
         _uiState.update { it.copy(password = password) }
     }
 
-    fun updateUserType(userType: UserType){
-        _uiState.update { it.copy(userType = userType) }
+    fun updatePassword2(password: String){
+        _uiState.update { it.copy(password2 = password) }
     }
 
     fun toggleScreen(){
@@ -63,6 +66,7 @@ class LoginViewModel@Inject constructor(
     fun login(){
         val username = uiState.value.username
         val password = uiState.value.password
+
         if (username.isBlank() || password.isBlank()) {
             viewModelScope.launch { _events.emit(LoginEvent.ShowMessage("Username and password required")) }
             return
@@ -72,6 +76,7 @@ class LoginViewModel@Inject constructor(
             _uiState.update { it.copy(loading = true) }
             when (val res = authRepository.login(LoginRequest(username, password))) {
                 is Resource.Success -> {
+                    authManager.forceAuthenticated()
                     _uiState.update { it.copy(loading = false) }
                     _events.emit(LoginEvent.NavigateToHome)
                 }
@@ -92,9 +97,16 @@ class LoginViewModel@Inject constructor(
     fun register(){
         val username = uiState.value.username
         val password = uiState.value.password
+        val password2 = uiState.value.password2
         val userType = uiState.value.userType
+
         if (username.isBlank() || password.isBlank()) {
             viewModelScope.launch { _events.emit(LoginEvent.ShowMessage("Username and password required")) }
+            return
+        }
+
+        if (password2 != password) {
+            viewModelScope.launch { _events.emit(LoginEvent.ShowMessage("Passwords don't match")) }
             return
         }
 
