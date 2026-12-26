@@ -33,10 +33,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 object LocationProfiles {
-    val MOVING = LocationRequest.Builder(10_000L)     // 10s      interval
-        .setMinUpdateIntervalMillis(5_000L)                      // 5s       fastestInterval
-        .setMaxUpdateDelayMillis(60_000L)                        // 1min     maxWaitTime
-        .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
+    val MOVING = LocationRequest.Builder(10_000L)     // 10s
+        .setMinUpdateIntervalMillis(5_000L)                      // 5s
+        .setMaxUpdateDelayMillis(20_000L)                        // 20s
+        .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
         .setWaitForAccurateLocation(false)
         .build()
 
@@ -78,9 +78,6 @@ class LocationForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d("location", "onStartCommand: service")
-        Log.d("location", "onStartCommand: "+intent.toString()+flags.toString()+startId.toString())
-
         when (intent?.action) {
             ACTION_START -> startForegroundAndUpdates()
             ACTION_STOP -> myStopSelf()
@@ -88,6 +85,7 @@ class LocationForegroundService : Service() {
             ACTION_RESUME -> resumeUpdates()
             ACTION_SWITCH_PROFILE -> toggleProfile()
             ACTION_ACTIVITY_UPDATE -> {
+                if (!isRunning) startForegroundAndUpdates()
                 val type = intent.getIntExtra("activity_type", DetectedActivity.UNKNOWN)
                 val confidence = intent.getIntExtra("activity_confidence", 0)
                 onActivityDetected(type, confidence)
@@ -115,11 +113,11 @@ class LocationForegroundService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onDestroy() {
-        Log.d("location", "onDestroy: service")
-
+        isRunning = false
         stopActivityRecognition()
         serviceScope.cancel()
         locationProvider.removeLocationUpdates(locationCallback)
+        super.onDestroy()
     }
 
     private fun myStopSelf() {
