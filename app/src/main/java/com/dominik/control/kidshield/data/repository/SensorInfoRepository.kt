@@ -17,6 +17,7 @@ class SensorInfoRepositoryImpl @Inject constructor(
 
     override suspend fun saveStepCount(steps: Long, ts: Long) {
         stepCount.recordRawStepCount(steps,ts)
+    }
 
     override suspend fun saveSignificantMotion(ts: Long) {
         val step = SigMotionEntity(
