@@ -119,48 +119,6 @@ fun PairingScreen(
                 }
             }
 
-
-//            Text(
-//                text = "Pair",
-//                fontSize = 32.sp
-//            )
-//
-//            Spacer(Modifier.height(8.dp))
-//
-//            OutlinedTextField(
-//                value = state.pin,
-//                onValueChange = { viewModel.updatePin(it) },
-//                label = { Text("PIN", color = MaterialTheme.colorScheme.onBackground) },
-//                modifier = Modifier.fillMaxWidth()
-//            )
-//
-//            Spacer(Modifier.height(16.dp))
-//
-//
-//        Button(
-//            modifier = Modifier.fillMaxWidth(),
-//            onClick = {
-//                    viewModel.generatePin()
-//
-//            },
-//            enabled = !state.loading
-//        ) {
-//            if (state.loading) {
-//                CircularProgressIndicator(
-//                    modifier = Modifier.size(20.dp),
-//                    strokeWidth = 2.dp
-//                )
-//                Spacer(Modifier.width(8.dp))
-//            }
-//
-//            Text(
-//                text = "Generate Pin",
-//                fontSize = 16.sp
-//            )
-//        }
-//
-//            Spacer(Modifier.height(8.dp))
-
         }
 
     }
