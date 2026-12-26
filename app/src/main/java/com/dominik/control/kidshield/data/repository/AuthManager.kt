@@ -95,7 +95,7 @@ class AuthManager @Inject constructor(
         }
     }
 
-    fun forceAuthenticated(accessToken: String) {
+    fun forceAuthenticated() {
         _state.value = AuthState.Authenticated
     }
 

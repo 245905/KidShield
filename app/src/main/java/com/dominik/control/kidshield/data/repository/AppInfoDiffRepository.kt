@@ -20,7 +20,7 @@ interface AppInfoDiffRepository {
 
 class AppInfoDiffRepositoryImpl @Inject constructor(
     private val remote: AppInfoDiffRemoteDataSource,
-    private val dao: AppInfoDiffDao,              // Room
+    private val dao: AppInfoDiffDao,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : AppInfoDiffRepository {
 

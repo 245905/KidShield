@@ -5,6 +5,7 @@ import com.dominik.control.kidshield.data.model.domain.UploadStatusType
 import com.dominik.control.kidshield.data.model.domain.UsageStatsEntity
 import com.dominik.control.kidshield.data.remote.datasource.UsageStatsRemoteDataSource
 import com.dominik.control.kidshield.di.IoDispatcher
+import com.dominik.control.kidshield.utils.toDayBounds
 import jakarta.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,8 @@ class UsageStatsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun replaceUsageStats(data: List<UsageStatsEntity>, date: Date): List<Long> {
-        dao.deleteByDate(date)
+        val (start, end) = date.toDayBounds()
+        dao.deleteByDateRange(start, end)
         return dao.insertUsageStats(data)
     }
 
@@ -63,7 +65,7 @@ class UsageStatsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateUploadingUsageStats(data: List<UsageStatsEntity>): Int {
-        val uploading = data.map { it.copy(status = UploadStatusType.UPLOADED) }
+        val uploading = data.map { it.copy(status = UploadStatusType.UPLOADING) }
         return dao.updateUsageStats(uploading)
     }
 
