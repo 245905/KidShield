@@ -16,7 +16,6 @@ fun mergeAppInfoLists(apps: List<AppInfoEntity>, diffs: List<AppInfoDiffEntity>)
     diffs.forEach { diff ->
         val info = byPackage[diff.packageName]
         results += AppUiModel(info = info, diff = diff)
-        // remove from map so we don't duplicate below
         byPackage.remove(diff.packageName)
     }
 
