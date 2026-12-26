@@ -8,6 +8,9 @@ import com.dominik.control.kidshield.data.repository.SigMotionRepository
 import com.dominik.control.kidshield.data.repository.StepCountRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltWorker
 class UploadStepCountWorker @AssistedInject constructor(
@@ -29,10 +32,20 @@ class UploadStepCountWorker @AssistedInject constructor(
                 repository.updateUploadedStepCounts(pending)
                 Result.success()
             } else {
-                repository.updatePendingStepCounts(pending)
+                withContext(NonCancellable) {
+                    repository.updatePendingStepCounts(pending)
+                }
                 Result.retry()
             }
+        } catch (e: CancellationException) {
+            withContext(NonCancellable) {
+                repository.updatePendingStepCounts(pending)
+            }
+            throw e
         } catch (e: Exception) {
+            withContext(NonCancellable) {
+                repository.updatePendingStepCounts(pending)
+            }
             Result.retry()
         }
     }
@@ -58,10 +71,20 @@ class UploadSigMotionWorker @AssistedInject constructor(
                 repository.updateUploadedSigMotions(pending)
                 Result.success()
             } else {
-                repository.updatePendingSigMotions(pending)
+                withContext(NonCancellable) {
+                    repository.updatePendingSigMotions(pending)
+                }
                 Result.retry()
             }
+        } catch (e: CancellationException) {
+            withContext(NonCancellable) {
+                repository.updatePendingSigMotions(pending)
+            }
+            throw e
         } catch (e: Exception) {
+            withContext(NonCancellable) {
+                repository.updatePendingSigMotions(pending)
+            }
             Result.retry()
         }
     }

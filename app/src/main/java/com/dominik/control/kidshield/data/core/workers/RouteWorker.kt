@@ -7,6 +7,9 @@ import androidx.work.WorkerParameters
 import com.dominik.control.kidshield.data.repository.RouteRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltWorker
 class UploadRouteWorker @AssistedInject constructor(
@@ -28,10 +31,20 @@ class UploadRouteWorker @AssistedInject constructor(
                 repository.updateUploadedPoints(pending)
                 Result.success()
             } else {
-                repository.updatePendingPoints(pending)
+                withContext(NonCancellable) {
+                    repository.updatePendingPoints(pending)
+                }
                 Result.retry()
             }
+        } catch (e: CancellationException) {
+            withContext(NonCancellable) {
+                repository.updatePendingPoints(pending)
+            }
+            throw e
         } catch (e: Exception) {
+            withContext(NonCancellable) {
+                repository.updatePendingPoints(pending)
+            }
             Result.retry()
         }
     }
