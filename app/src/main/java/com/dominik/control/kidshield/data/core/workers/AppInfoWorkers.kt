@@ -8,6 +8,9 @@ import com.dominik.control.kidshield.data.core.providers.AppInfoProvider
 import com.dominik.control.kidshield.data.repository.AppInfoRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltWorker
 class UploadAppInfoWorker @AssistedInject constructor(
@@ -29,10 +32,20 @@ class UploadAppInfoWorker @AssistedInject constructor(
                 repository.updateUploadedAppInfos(pending)
                 Result.success()
             } else {
-                repository.updatePendingAppInfos(pending)
+                withContext(NonCancellable) {
+                    repository.updatePendingAppInfos(pending)
+                }
                 Result.retry()
             }
+        } catch (e: CancellationException) {
+            withContext(NonCancellable) {
+                repository.updatePendingAppInfos(pending)
+            }
+            throw e
         } catch (e: Exception) {
+            withContext(NonCancellable) {
+                repository.updatePendingAppInfos(pending)
+            }
             Result.retry()
         }
     }
