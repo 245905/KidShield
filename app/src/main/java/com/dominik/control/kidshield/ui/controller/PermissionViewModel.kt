@@ -1,5 +1,6 @@
 package com.dominik.control.kidshield.ui.controller
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import dagger.assisted.Assisted
@@ -9,10 +10,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @HiltViewModel(assistedFactory = PermissionViewModel.Factory::class)
+@SuppressLint("StaticFieldLeak")
 class PermissionViewModel @AssistedInject constructor(
     @Assisted val permissionManager: PermissionManager,
     @ApplicationContext private val context: Context
-) : ViewModel()   {
+) : ViewModel() {
 
     @AssistedFactory
     interface Factory {
@@ -31,39 +33,49 @@ class PermissionViewModel @AssistedInject constructor(
         permissionManager.requestForegroundLocation()
     }
 
-    fun openUsageStatsSettings() {
-        permissionManager.openUsageStatsSettings()
-    }
-
     fun requestPostNotificationsSettings() {
         permissionManager.requestPostNotifications()
+    }
+
+    fun requestIgnoreBatteryOptimizations() {
+        permissionManager.requestIgnoreBatteryOptimizations()
+    }
+
+    fun openBatteryOptimizationSettings() {
+        permissionManager.openBatteryOptimizationSettings()
+    }
+
+    fun openUsageStatsSettings() {
+        permissionManager.openUsageStatsSettings()
     }
 
     fun openAppSettings() {
         permissionManager.openAppSettings()
     }
 
+    fun refreshPermissions() {
+        permissionManager.refresh()
+    }
+
     fun areAllPermissionsGranted(): Boolean {
-        return permissionManager.state.value.canReadAppUsage
-                && permissionManager.state.value.canTrackBackground
-                && permissionManager.state.value.activityRecognition==PermissionStatus.GRANTED
+        val state = permissionManager.state.value
+        return state.canReadAppUsage &&
+                state.canTrackBackground &&
+                state.activityRecognition == PermissionStatus.GRANTED &&
+                state.isBatteryUnrestricted &&
+                state.notifications == PermissionStatus.GRANTED
     }
 
     fun isPermissionDeniedPermanently(): Boolean {
-        return permissionManager.state.value.fineLocation==PermissionStatus.DENIED_PERMANENTLY
-                && permissionManager.state.value.backgroundLocation==PermissionStatus.DENIED_PERMANENTLY
-                && permissionManager.state.value.activityRecognition==PermissionStatus.DENIED_PERMANENTLY
-                && permissionManager.state.value.usageStats==PermissionStatus.DENIED_PERMANENTLY
+        val state = permissionManager.state.value
+        return state.fineLocation == PermissionStatus.DENIED_PERMANENTLY ||
+                state.backgroundLocation == PermissionStatus.DENIED_PERMANENTLY ||
+                state.activityRecognition == PermissionStatus.DENIED_PERMANENTLY ||
+                state.notifications == PermissionStatus.DENIED_PERMANENTLY
     }
 
     fun onStartFullControlClicked() {
         val state = permissionManager.state.value
         val started = TrackingController.startFullControlIfAllowed(context, state, startServiceFromUi = true)
-        if (!started) {
-            // emituj UI event (snackbar) - brak perms
-        } else {
-            // navigate home / update UI
-        }
     }
-
 }

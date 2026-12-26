@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,12 +43,12 @@ import com.dominik.control.kidshield.ui.controller.PermissionViewModel
 fun PermissionScreen(
     viewModel: PermissionViewModel,
     onSettingsClick: () -> Unit,
+    onDone: () -> Unit,
 ) {
     val state by viewModel.permissionManager.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state) {
-        // if some permission is permanently denied, show a short snackbar
         if (viewModel.isPermissionDeniedPermanently()) {
             snackbarHostState.showSnackbar("Niektóre uprawnienia wymagają otwarcia ustawień.")
         }
@@ -134,12 +135,20 @@ fun PermissionScreen(
                 onOpenSettings = { viewModel.openAppSettings() }
             )
 
+            PermissionCard(
+                icon = { Icon(Icons.Default.BatteryChargingFull, contentDescription = null, tint = Color.White) },
+                title = "Wyłączenie optymalizacji baterii",
+                subtitle = "Zapobiega zatrzymywaniu śledzenia i czujników w tle",
+                status = state.batteryOptimizationIgnored,
+                onRequest = { viewModel.requestIgnoreBatteryOptimizations() },
+                onOpenSettings = { viewModel.openBatteryOptimizationSettings() }
+            )
+
             if (viewModel.areAllPermissionsGranted()) {
                 Button(
                     onClick = {
-                        // start tracking / navigate home
-//                        onNavigateToHome()
                         viewModel.onStartFullControlClicked()
+                        onDone()
                     },
                     modifier = Modifier
                         .fillMaxWidth()
