@@ -13,14 +13,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.dominik.control.kidshield.data.repository.AuthManager
 import com.dominik.control.kidshield.data.repository.AuthState
-import com.dominik.control.kidshield.ui.composable.screen.DataScreen
+import com.dominik.control.kidshield.ui.composable.screen.DoneScreen
 import com.dominik.control.kidshield.ui.composable.screen.LoginScreen
 import com.dominik.control.kidshield.ui.composable.screen.PairingScreen
 import com.dominik.control.kidshield.ui.composable.screen.PermissionScreen
 import com.dominik.control.kidshield.ui.composable.screen.SettingsScreen
-import com.dominik.control.kidshield.ui.controller.DataViewModel
+import com.dominik.control.kidshield.ui.controller.DoneViewModel
 import com.dominik.control.kidshield.ui.controller.LoginViewModel
 import com.dominik.control.kidshield.ui.controller.PairingViewModel
 import com.dominik.control.kidshield.ui.controller.PermissionManager
@@ -31,21 +32,25 @@ import com.dominik.control.kidshield.ui.controller.SettingsViewModel
 fun NavigationStack(
     authManager: AuthManager,
     permissionManager: PermissionManager
-)
-{
+) {
     val navController = rememberNavController()
     val authState by authManager.state.collectAsState()
-
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    authManager.pair()
     LaunchedEffect(authState) {
-        if (authState is AuthState.Unauthenticated) {
+        val currentRoute = navBackStackEntry?.destination?.route
+        if (authState is AuthState.Unauthenticated &&
+            currentRoute != null &&
+            currentRoute != Screen.Login.route &&
+            currentRoute != Screen.Splash.route
+            ) {
             navController.navigate(Screen.Login.route) {
-                popUpTo(0) { inclusive = true }
+                popUpTo(navController.graph.id) { inclusive = true }
                 launchSingleTop = true
             }
         }
     }
 
-    // start auth check once
     LaunchedEffect(Unit) {
         authManager.start()
     }
@@ -55,9 +60,7 @@ fun NavigationStack(
         startDestination = Screen.Splash.route
     ) {
         composable(route = Screen.Splash.route) {
-
             LaunchedEffect(authState) {
-
                 when (authState) {
                     is AuthState.Loading -> {
                         // stay
@@ -105,7 +108,8 @@ fun NavigationStack(
                             launchSingleTop = true
                         }
                     }
-            })
+                }
+            )
         }
 
         composable(
@@ -141,6 +145,11 @@ fun NavigationStack(
                     navController.navigate(Screen.Settings.route) {
                         launchSingleTop = true
                     }
+                },
+                onDone = {
+                    navController.navigate(Screen.Done.route) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -166,24 +175,27 @@ fun NavigationStack(
             )
         }
 
-        composable(
-            route = Screen.AppInfo.route
-        ) {backStackEntry ->
-            val viewModel: DataViewModel = hiltViewModel(backStackEntry)
-            DataScreen(
+        composable(Screen.Done.route) { backStackEntry ->
+            val viewModel: DoneViewModel = hiltViewModel(backStackEntry)
+
+            DoneScreen(
                 viewModel = viewModel,
-                onNavigateToHome = { navController.navigate(Screen.Login.route) }
+                onSettingsClicked = {
+                    navController.navigate(Screen.Settings.route) {
+                        popUpTo(Screen.Done.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToHome = { navController.popBackStack() }
             )
         }
-
     }
 }
 
 sealed class Screen(val route: String) {
     data object Splash : Screen("splash")
     data object Login : Screen("login")
-    data object Home : Screen("home")
-    data object AppInfo : Screen("appinfo")
+    data object Done : Screen("done")
     data object Permissions : Screen("permissions")
     data object Pairing : Screen("pairing")
     data object Settings : Screen("settings")
