@@ -100,7 +100,7 @@ object NetworkModule {
         @AuthOkHttpClient client: OkHttpClient
     ): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("http://192.168.0.121:8082/")
+            .baseUrl("https://relenting-devouring-wildlife.ngrok-free.dev/")
             .client(client)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
@@ -116,7 +116,7 @@ object NetworkModule {
     @MainRetrofit
     fun provideRetrofit(gson: Gson, @MainOkHttpClient client: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .baseUrl("http://192.168.0.121:8082/")
+            .baseUrl("https://relenting-devouring-wildlife.ngrok-free.dev/")
             .client(client)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
