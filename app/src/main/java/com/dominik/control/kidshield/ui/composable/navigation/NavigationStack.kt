@@ -36,7 +36,7 @@ fun NavigationStack(
     val navController = rememberNavController()
     val authState by authManager.state.collectAsState()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    authManager.pair()
+
     LaunchedEffect(authState) {
         val currentRoute = navBackStackEntry?.destination?.route
         if (authState is AuthState.Unauthenticated &&
